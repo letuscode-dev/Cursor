@@ -126,14 +126,199 @@ If payout is ~1.08× but your cold digit still hits ~10% historically, you have 
 
 ---
 
+## Strategy 7 — Absence Timer (gap Differs)
+
+**Idea:** Differs on a digit that has been **missing for a long stretch**—then stop before mean reversion hits.
+
+**Setup**
+
+1. Track “ticks since last seen” for each digit `0–9`.
+2. When digit `D` has been absent for **≥ 18–22 ticks**, open Differs on `D`.
+3. Duration: **3–5 ticks**.
+
+**Rules**
+
+- Cap at **one** trade per absence episode.
+- If `D` still hasn’t appeared after your win, do **not** re-enter the same absence; the longer the gap, the closer a catch-up print becomes.
+- Combine with S6: only if payout still looks fair vs ~10% base miss rate.
+
+**Caveat:** Long gaps increase the odds of an overdue appearance. This is a short opportunistic window, not a “keep pressing” setup.
+
+---
+
+## Strategy 8 — Extremes Only (0 / 9 bias filter)
+
+**Idea:** Some traders only Differs on **edge digits** `0` or `9` when those are cold, ignoring mid digits.
+
+**Setup**
+
+1. Restrict candidates to `{0, 9}` only.
+2. Enter Differs on whichever of the two is colder over the last **50–100** ticks.
+3. Require frequency ≤ **8%** and absence in the last **8** ticks.
+4. Duration: **5 ticks**.
+
+**Rules**
+
+- If both `0` and `9` are near average (~10%), stand aside.
+- Never force a mid-digit when this filter is “on.”
+
+**Why use it:** Narrows decisions; easier journaling. **Caveat:** Smaller opportunity set—not a statistical free lunch.
+
+---
+
+## Strategy 9 — Neighbor Cluster Fade
+
+**Idea:** When digits cluster in a narrow band (e.g. many `3/4/5`), Differs on the **center** of that cluster.
+
+**Setup**
+
+1. In the last **15 ticks**, list the mode and its ±1 neighbors.
+2. If one trio (e.g. `4–5–6`) accounts for **≥ 60%** of last digits, pick the **modal** digit `D`.
+3. Differs on `D` for **5 ticks**.
+
+**Rules**
+
+- Need a clear mode (not a flat three-way tie).
+- Skip if the cluster is spreading (counts equalizing).
+
+**Caveat:** Clustering can migrate rather than break. One attempt per cluster event.
+
+---
+
+## Strategy 10 — Flat Market Stand-Aside (negative filter)
+
+**Idea:** A strategy that tells you **not** to trade Differs.
+
+**Skip Differs when**
+
+| Signal | Threshold |
+| --- | --- |
+| Digits look uniform | All 10 digits within **8–12%** over last 100 ticks |
+| Payout compressed | Quoted Differs payout ≤ break-even for 10% miss |
+| Choppy losses | Already hit 2 losses this session |
+| No unique cold/hot | Top and bottom frequencies differ by **&lt; 3 points** |
+
+Standing aside is a valid Differs strategy. Fair, flat digit panels are where grind-downs happen.
+
+---
+
+## Strategy 11 — Echo Digits (repeat-lag Differs)
+
+**Idea:** Avoid the digit that printed at the **same lag** as your duration.
+
+**Setup**
+
+1. Choose duration `N` (e.g. 5 ticks).
+2. Note the last digit from **exactly N ticks ago** → digit `D`.
+3. If `D` also appears in the last 3 ticks at least once, Differs on `D`.
+4. Duration: `N`.
+
+**Rules**
+
+- Purely mechanical; no discretionary “feels cold.”
+- Max 5 attempts per session; review hit rate on `D` specifically.
+
+**Caveat:** On fair random walks this is noise. Use only as a testable rule with journaling.
+
+---
+
+## Strategy 12 — Soft Pyramid (anti-martingale)
+
+**Idea:** Increase stake **only after wins**, cut after losses—opposite of martingale.
+
+**Stake ladder (example, 1% base)**
+
+| Event | Next stake |
+| --- | --- |
+| Base | 1.0% |
+| After win | 1.25% (cap 2%) |
+| After loss | back to 1.0% or 0.75% |
+| After 2 losses | stop or 0.5% only |
+
+**Rules**
+
+- Never raise after a loss.
+- Hard daily loss cap still applies (S5).
+- Pair only with selective entries (S4 / S7 / S8), not every-tick Differs.
+
+**Why:** Protects the bankroll when the miss finally hits during a heated win streak of oversized recovery bets—those are banned; this scales **with** success, not against it.
+
+---
+
+## Strategy 13 — Volatility Switch
+
+**Idea:** Match strategy aggression to the synthetic index.
+
+| Index | Prefer | Avoid |
+| --- | --- | --- |
+| Vol 10 / 25 (calmer ticks) | S1, S4, S8, longer 5–7 tick Differs | Rapid S3 spam |
+| Vol 75 / 100 (faster) | S3, S7, shorter 1–5 ticks, tighter session caps | Wide absence timers without S10 |
+| Jump / step indices (if offered) | Extra caution; digit behavior can look “blocky” | Blind copy of Vol 10 rules |
+
+**Rule:** Change market → reset digit stats; never carry a “cold digit” from one symbol to another.
+
+---
+
+## Strategy 14 — Two-Tick Arming
+
+**Idea:** Do not click Differs until a **pre-signal** prints.
+
+**Arming conditions (pick one style)**
+
+1. **Cold confirm:** Cold digit `D` (S1) and the next live tick is **not** `D` → then enter Differs on `D`.
+2. **Hot puncture:** Hot digit `H` (S2) prints once more → enter Differs on `H` immediately after.
+3. **Gap tick:** Absence timer (S7) reaches threshold **and** any other digit prints → enter.
+
+Duration: **5 ticks** after arming. If arming does not trigger within 10 ticks, cancel the setup.
+
+**Benefit:** Stops impulsive entries on a static stats panel.
+
+---
+
+## Strategy 15 — Rotation Bank (digit cooldown)
+
+**Idea:** After you Differs on digit `D` (win or lose), ban `D` for the next **K** trades.
+
+**Defaults**
+
+- Cooldown `K = 3` trades (or 20 ticks).
+- Next entries must pick a **different** cold/hot candidate.
+- If no alternate qualifies under S1/S2/S4, stand aside (S10).
+
+**Why:** Prevents tunnel vision on one “lucky” digit that eventually spikes and takes the loss.
+
+---
+
+## Strategy 16 — Fixed-Win Clip (cash extraction)
+
+**Idea:** Treat Differs like a clip machine: leave after a small absolute profit.
+
+**Setup**
+
+1. Session bankroll slice: e.g. $100 demo unit.
+2. Stake fixed (1%).
+3. Stop when locked profit ≥ **3 wins net** (or +3% of unit), whichever first.
+4. Also stop on **1 loss** after being green, or on daily −5%.
+
+**Rules**
+
+- No “one more” after the clip target.
+- Restart only next session with a fresh unit.
+
+High win-rate products invite overtrading; clipping forces realization.
+
+---
+
 ## Recommended markets & durations
 
 | Preference | Choice |
 | --- | --- |
 | Liquidity / familiarity | Volatility 10 / 25 / 75 / 100 Index (Digits) |
 | Beginner duration | 5 ticks |
-| Aggressive / reactive | 1–3 ticks (Strategy 3) |
-| Selective | 5–7 ticks (Strategies 1, 4) |
+| Aggressive / reactive | 1–3 ticks (S3, parts of S7) |
+| Selective | 5–7 ticks (S1, S4, S8, S14) |
+| Calmer synthetics | Vol 10/25 + S4/S8 |
+| Faster synthetics | Vol 75/100 + S3/S7 + tighter S5 |
 
 Avoid mixing Differs with Matches in the same session until you have a written journal of 100+ demo trades.
 
@@ -153,10 +338,12 @@ Avoid mixing Differs with Matches in the same session until you have a written j
 ## What usually fails
 
 - **Martingale Differs** after a loss (one miss wipes a long win streak).
-- Trading every tick with no filter.
+- Trading every tick with no filter (skip S10).
 - Ignoring payout; “90% win rate” still loses if price is fair/worse.
+- Re-entering the same absence/streak setup (S7/S3) until it blows up.
 - Switching to Matches mid-tilt after Differs losses.
 - Overfitting to one 100-tick sample.
+- Carrying a “cold digit” across symbols (breaks S13).
 
 ---
 
